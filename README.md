@@ -61,9 +61,12 @@ Never commit `.env.local`. Preview deployments inherit Preview-scoped vars autom
 
 ## Deploy (Vercel)
 
-1. Push this repo to GitHub.
-2. `npx vercel link` (or import the repo in the Vercel dashboard).
-3. Set env vars in the Vercel project.
-4. Every push to a branch creates a Preview deployment; `main` produces Production.
+Connected project: [asilajdzics-projects/uvid](https://vercel.com/asilajdzics-projects/uvid)  
+GitHub: [asilajdzic/Uvid](https://github.com/asilajdzic/Uvid)  
+Production: [https://uvid-tau.vercel.app](https://uvid-tau.vercel.app)
 
-Confirm builds via the Vercel dashboard or `/health` on the preview URL.
+- Pushes to `main` → Production deployment
+- Pushes to other branches / PRs → Preview deployment
+- Confirm any deploy via `/health` or `/api/health`
+
+Secrets still to add in Vercel (Production + Preview): `LLM_API_KEY`, optional `SERP_API_KEY`, `NEWS_API_KEY`. Update `NEXT_PUBLIC_APP_URL` to your final custom domain when ready.
