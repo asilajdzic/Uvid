@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Uvid
 
-## Getting Started
+Employer signal synthesis. Search a company; Uvid gathers public signals (reviews, LinkedIn, news, forums) and uses an LLM to produce a structured, confidence-scored, source-cited briefing — explicit about what is well supported, thin, or unknown.
 
-First, run the development server:
+## Stack
+
+- Next.js App Router (Server Components by default)
+- Tailwind CSS v4 + design tokens
+- TypeScript
+- Vercel for preview/production deployments
+
+## Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing + company search |
+| `/search` | Disambiguation / results |
+| `/company/[slug]` | Synthesized briefing |
+| `/company/[slug]/themes/[theme]` | Theme detail |
+| `/company/[slug]/sources` | Source citations |
+| `/company/[slug]/gaps` | Unknowns inventory |
+| `/methodology` | Confidence & aperture explanation |
+| `/about` | Product stance |
+| `/health` | Live health check (fetched data) |
+| `/api/health` | JSON health endpoint |
+
+Demo briefing: [`/company/northwind-labs`](/company/northwind-labs)
+
+## Design tokens
+
+- Paper `#FAF8F3`, ink `#1C1A17`
+- Verified / high confidence `#0F6E56`
+- Gap / low confidence `#BA7517`
+- Editorial voice: Source Serif 4
+- System voice: DM Sans
+- Source count: aperture dots (`●●●○○`), never stars
+
+## Local development
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Mirror `.env.example` in Vercel → Project → Settings → Environment Variables for **Production**, **Preview**, and **Development**:
 
-## Learn More
+| Key | Scope | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_APP_URL` | Public | Canonical app URL |
+| `LLM_API_KEY` | Server | Synthesis provider secret |
+| `LLM_MODEL` | Server | Model id |
+| `SERP_API_KEY` | Server | Optional search provider |
+| `NEWS_API_KEY` | Server | Optional news provider |
 
-To learn more about Next.js, take a look at the following resources:
+Never commit `.env.local`. Preview deployments inherit Preview-scoped vars automatically on each push.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy (Vercel)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Push this repo to GitHub.
+2. `npx vercel link` (or import the repo in the Vercel dashboard).
+3. Set env vars in the Vercel project.
+4. Every push to a branch creates a Preview deployment; `main` produces Production.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Confirm builds via the Vercel dashboard or `/health` on the preview URL.
