@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { DM_Sans, Source_Serif_4 } from "next/font/google";
+import { DM_Sans, Source_Serif_4, Geist } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
 const uiSans = DM_Sans({
   variable: "--font-ui",
@@ -28,7 +31,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${uiSans.variable} ${editorialSerif.variable} h-full antialiased`}
+      className={cn(
+        "h-full antialiased",
+        uiSans.variable,
+        editorialSerif.variable,
+        geist.variable,
+      )}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         <SiteHeader />

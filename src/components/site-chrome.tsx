@@ -5,6 +5,7 @@ const links = [
   { href: "/methodology", label: "Methodology" },
   { href: "/about", label: "About" },
   { href: "/health", label: "Health" },
+  { href: "/playground", label: "Playground" },
 ] as const;
 
 export function SiteHeader() {
