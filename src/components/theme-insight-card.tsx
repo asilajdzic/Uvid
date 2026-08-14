@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ConfidenceCard } from "@/components/ui/confidence-card";
+import { themeFindingQuotes } from "@/lib/synthesis/map";
 import type { ThemeInsight } from "@/lib/types";
 
 export function ThemeInsightCard({
@@ -9,6 +10,8 @@ export function ThemeInsightCard({
   theme: ThemeInsight;
   companySlug: string;
 }) {
+  const quotes = themeFindingQuotes(theme);
+
   return (
     <ConfidenceCard
       title={theme.title}
@@ -31,6 +34,22 @@ export function ThemeInsightCard({
       }
     >
       <p>{theme.summary}</p>
+      {quotes.length > 0 ? (
+        <ul className="prose-system mt-4 space-y-3 text-sm text-ink-muted">
+          {quotes.map((item) => (
+            <li key={`${item.label}-${item.text}`}>
+              <span
+                className={`mr-2 text-xs font-medium ${
+                  item.label === "Supported" ? "text-verified" : "text-gap"
+                }`}
+              >
+                {item.label}
+              </span>
+              {item.text}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </ConfidenceCard>
   );
 }

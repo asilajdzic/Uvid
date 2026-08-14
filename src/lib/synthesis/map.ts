@@ -87,7 +87,10 @@ export function toCompanyBriefing(input: {
     slug: input.slug,
     name: input.name,
     headline: input.model.headline,
-    synthesizedSummary: input.model.synthesizedSummary,
+    synthesizedSummary: enrichSynthesizedSummary(
+      input.model.synthesizedSummary,
+      themes,
+    ),
     overallConfidence: clampConfidence(strongestPrimary, overallCount),
     sourceCount: overallCount,
     sourceCapacity: 5,
@@ -120,18 +123,18 @@ function attachUnofficialThemeSources(
         origin: signal.origin,
       });
       theme.sourceCount = Math.min(theme.sources.length, 5);
-      const excerpt = signal.snippet.slice(0, 240);
+      const excerpt = signal.snippet.slice(0, 240).trim();
       if (excerpt && !theme.thin.includes(excerpt)) {
         theme.thin = [...theme.thin, excerpt].slice(0, 8);
       }
       if (theme.confidence === "unknown") {
         theme.confidence = "low";
-        theme.summary =
-          "Public discussion mentions this, but it is unofficial (Reddit/forum/job boards), not a salary survey. " +
-          theme.summary;
         theme.unknown = theme.unknown.filter(
           (item) => !/official|no public|not in sources|no corroborated/i.test(item),
         );
+      }
+      if (excerpt && isPlaceholderSummary(theme.summary)) {
+        theme.summary = excerpt;
       }
     }
   }
@@ -162,4 +165,67 @@ function applyEvidenceCeiling(theme: ThemeInsight): ThemeInsight {
   }
 
   return { ...theme, sources, sourceCount, confidence };
+}
+
+const PLACEHOLDER_SUMMARY =
+  /no official|not enough public|no public signal|treat it as unknown|no corroborated|not in sources|encyclopedia only/i;
+
+const WORKPLACE_FINDING =
+  /plata|pla[cć]e|salar|pay|wage|maraka|\bbam\b|\bkm\b|neto|bruto|iskustv|sati|smjena|odmor|hour|cultur|burnout|otkaz|kolege|tim/i;
+
+function isPlaceholderSummary(summary: string): boolean {
+  return (
+    summary === UNKNOWN_THEME_SUMMARY || PLACEHOLDER_SUMMARY.test(summary)
+  );
+}
+
+function primaryQuotes(themes: ThemeInsight[]): string[] {
+  const seen = new Set<string>();
+  const quotes: string[] = [];
+  for (const theme of themes) {
+    if (!PRIMARY_THEME_IDS.includes(theme.id)) continue;
+    for (const text of [...theme.supported, ...theme.thin]) {
+      const value = text.trim();
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+      quotes.push(value);
+    }
+  }
+  return quotes;
+}
+
+function enrichSynthesizedSummary(
+  summary: string,
+  themes: ThemeInsight[],
+): string {
+  const quotes = primaryQuotes(themes).filter((quote) => {
+    const needle = quote.slice(0, 32).trim();
+    return needle.length < 10 || !summary.includes(needle);
+  });
+  if (quotes.length === 0) return summary;
+  if (WORKPLACE_FINDING.test(summary)) return summary;
+  return `${summary.trim()} ${quotes.slice(0, 2).join(" ")}`.trim();
+}
+
+export function themeFindingQuotes(theme: ThemeInsight): Array<{
+  label: "Supported" | "Thin";
+  text: string;
+}> {
+  const seen = new Set<string>();
+  const items: Array<{ label: "Supported" | "Thin"; text: string }> = [];
+  const summary = theme.summary.trim();
+
+  for (const text of theme.supported) {
+    const value = text.trim();
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
+    items.push({ label: "Supported", text: value });
+  }
+  for (const text of theme.thin) {
+    const value = text.trim();
+    if (!value || seen.has(value) || value === summary) continue;
+    seen.add(value);
+    items.push({ label: "Thin", text: value });
+  }
+  return items.slice(0, 4);
 }

@@ -62,7 +62,7 @@ export default async function CompanyBriefingPage({
 
       <div className="mt-6">
         <ConfidenceCard
-          title="Synthesized summary"
+          title="What we found"
           confidence={briefing.overallConfidence}
           sourceCount={briefing.sourceCount}
           sourceCapacity={briefing.sourceCapacity}

@@ -71,6 +71,11 @@ Return JSON only. Fill ALL six themes: compensation, culture, work-life, growth,
 
 The reader cares most about pay, workplace culture, and work-life balance. Lead the headline and synthesizedSummary with those three. Leadership, growth, and stability are secondary context.
 
+How to write the findings (this is the product):
+- synthesizedSummary must recount what the snippets actually say: quoted pay figures, and whether comments were positive, negative, or mixed. Do not write "pay was mentioned" or "there is some discussion" without the figure or the experience.
+- Each theme summary must include the concrete finding from its sources (e.g. "1500 maraka", "teško upasti", "20 dana godišnjeg"). Paraphrase only after quoting.
+- thin[] and supported[] are short quotes or close paraphrases of the snippet, including numbers. They are shown to the reader.
+
 How to use sources:
 - Unofficial public talk is VALID for compensation, culture, and work-life. Reddit comments, forums, indexed Facebook posts, Posao.ba ads, and Plata.ba pages do NOT have to be official. Cite them. Do not set those themes to unknown just because the source is Reddit.
 - If a snippet mentions plata, BAM/KM, sati, smjena, or godišnji odmor for this employer, that theme MUST get the source id and a thin[] or supported[] claim. Unknown is only allowed when no snippet discusses that theme at all.

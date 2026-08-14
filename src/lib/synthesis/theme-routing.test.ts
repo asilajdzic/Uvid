@@ -113,5 +113,8 @@ describe("toCompanyBriefing unofficial attach", () => {
     expect(compensation?.sources.some((source) => source.id === "reddit-c-0")).toBe(
       true,
     );
+    expect(compensation?.summary).toContain("solidna plata");
+    expect(compensation?.summary).not.toMatch(/not a salary survey/i);
+    expect(briefing.synthesizedSummary).toContain("solidna plata");
   });
 });

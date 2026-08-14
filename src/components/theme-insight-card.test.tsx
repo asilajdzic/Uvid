@@ -41,4 +41,10 @@ describe("ThemeInsightCard", () => {
       "/company/bosnalijek/themes/compensation",
     );
   });
+
+  it("shows the pay quote on the briefing card", () => {
+    render(<ThemeInsightCard theme={theme} companySlug="bosnalijek" />);
+    expect(screen.getByText("solidna plata")).toBeInTheDocument();
+    expect(screen.getByText("Thin")).toBeInTheDocument();
+  });
 });

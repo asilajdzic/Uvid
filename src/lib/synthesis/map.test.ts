@@ -100,4 +100,40 @@ describe("toCompanyBriefing", () => {
       briefing.themes.find((theme) => theme.id === "culture")?.confidence,
     ).toBe("unknown");
   });
+
+  it("puts unofficial pay quotes in the theme and overall summaries", () => {
+    const briefing = toCompanyBriefing({
+      slug: "acme",
+      name: "Acme",
+      signals: [wiki, forum],
+      origin: "live",
+      model: {
+        headline: "A manufacturer",
+        synthesizedSummary: "Wikipedia describes an anvil company.",
+        overallConfidence: "unknown",
+        themes: [
+          {
+            id: "compensation",
+            summary: "No official salary data.",
+            confidence: "unknown",
+            supported: [],
+            thin: [],
+            unknown: ["No official compensation source"],
+            sourceIds: [],
+          },
+        ],
+        gaps: [],
+      },
+    });
+
+    const compensation = briefing.themes.find(
+      (theme) => theme.id === "compensation",
+    );
+    expect(compensation?.summary).toContain("solid plata");
+    expect(compensation?.summary).not.toMatch(/mentions this, but it is unofficial/i);
+    expect(compensation?.thin.some((item) => item.includes("solid plata"))).toBe(
+      true,
+    );
+    expect(briefing.synthesizedSummary).toContain("solid plata");
+  });
 });
