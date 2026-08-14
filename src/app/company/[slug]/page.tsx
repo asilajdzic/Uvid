@@ -5,17 +5,21 @@ import { ThemeInsightCard } from "@/components/theme-insight-card";
 import { Aperture } from "@/components/ui/aperture";
 import { ConfidenceCard } from "@/components/ui/confidence-card";
 import { clampConfidence, confidenceAccent, confidenceLabel } from "@/lib/confidence";
+import { decodeSlug } from "@/lib/slug";
 import { getCompanyBriefing } from "@/lib/synthesis/briefing";
 import { PRIMARY_THEME_IDS } from "@/lib/types";
 
 type Props = PageProps<"/company/[slug]">;
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props & { searchParams: Promise<{ name?: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const briefing = await getCompanyBriefing(slug);
-  return { title: briefing.name };
+  const { name } = await searchParams;
+  return { title: name?.trim() || decodeSlug(slug) };
 }
 
 export default async function CompanyBriefingPage({

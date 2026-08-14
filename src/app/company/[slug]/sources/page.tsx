@@ -7,10 +7,11 @@ import { Disclosure } from "@playground/Disclosure";
 
 type Props = PageProps<"/company/[slug]/sources">;
 
+export const maxDuration = 60;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const briefing = await getCompanyBriefing(slug);
-  return { title: `Sources · ${briefing.name}` };
+  return { title: `Sources · ${slug}` };
 }
 
 export default async function CompanySourcesPage({ params }: Props) {

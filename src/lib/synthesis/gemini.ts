@@ -87,7 +87,11 @@ Company: ${input.companyName}
 Sources:
 ${sourceBlock || "(none)"}`;
 
-    const models = freeTierModelPool(env.geminiModel);
+    const models = freeTierModelPool(env.geminiModel).slice(
+      0,
+      env.onVercel ? 2 : 4,
+    );
+    const geminiTimeoutMs = env.onVercel ? 8000 : 20000;
 
     let lastError = "Gemini returned no usable response";
 
@@ -109,7 +113,7 @@ ${sourceBlock || "(none)"}`;
                     responseMimeType: "application/json",
                   },
             }),
-            20000,
+            geminiTimeoutMs,
           )) as GeminiResponse;
 
           const text = extractText(response);
@@ -138,7 +142,7 @@ ${sourceBlock || "(none)"}`;
             quotaExhausted.add(model);
             break;
           }
-          if (isUnavailableModel(error)) {
+          if (isUnavailableModel(error) || isTimeoutError(error)) {
             break;
           }
         }
@@ -236,6 +240,11 @@ function isUnavailableModel(error: unknown): boolean {
   return /no longer available|is not found for API version|"code":\s*404/i.test(
     text,
   );
+}
+
+function isTimeoutError(error: unknown): boolean {
+  const text = error instanceof Error ? error.message : String(error);
+  return /timed out/i.test(text);
 }
 
 function isQuotaError(error: unknown): boolean {

@@ -3,6 +3,7 @@ import {
   bihSearchQueries,
   isWorkplaceRelevant,
 } from "@/lib/signals/relevance";
+import { env } from "@/lib/env";
 import type { PublicSignal } from "@/lib/types";
 
 const USER_AGENT =
@@ -117,7 +118,7 @@ export async function fetchBihWorkplaceSignals(
 }
 
 async function searchIndexedWeb(companyName: string): Promise<PublicSignal[]> {
-  const queries = bihSearchQueries(companyName);
+  const queries = bihSearchQueries(companyName).slice(0, env.onVercel ? 2 : 4);
   const results: PublicSignal[] = [];
   for (let i = 0; i < queries.length; i += 2) {
     const batch = queries.slice(i, i + 2);
@@ -144,19 +145,24 @@ async function duckDuckGo(
       url.searchParams.set("kp", "-1");
       return url;
     })(),
-    (() => {
-      const url = new URL("https://lite.duckduckgo.com/lite/");
-      url.searchParams.set("q", query);
-      url.searchParams.set("kl", "ba-bs");
-      return url;
-    })(),
+    ...(env.onVercel
+      ? []
+      : [
+          (() => {
+            const url = new URL("https://lite.duckduckgo.com/lite/");
+            url.searchParams.set("q", query);
+            url.searchParams.set("kl", "ba-bs");
+            return url;
+          })(),
+        ]),
   ];
 
+  const timeoutMs = env.onVercel ? 3500 : 6000;
   for (const url of endpoints) {
     try {
       const response = await fetch(url, {
         headers: BOSNIAN_HEADERS,
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok) continue;
       const html = await response.text();

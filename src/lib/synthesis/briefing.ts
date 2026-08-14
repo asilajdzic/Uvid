@@ -18,7 +18,7 @@ export const getCompanyBriefing = cache(async function getCompanyBriefing(
   slug: string,
   nameHint?: string,
 ): Promise<CompanyBriefing> {
-  const key = `${slug}::${nameHint ?? ""}`;
+  const key = slug;
   const hit = briefingCache.get(key);
   if (hit && Date.now() - hit.at < cacheTtl(hit.value)) {
     return hit.value;

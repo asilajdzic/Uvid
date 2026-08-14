@@ -29,8 +29,13 @@ export async function gatherSignals(input: {
   const encyclopedia: PublicSignal[] = [];
   let resolvedName = typedName;
 
+  const [company, workplace, news] = await Promise.all([
+    resolveCompanyPage(typedName).catch(() => null),
+    fetchWorkplaceSignals(typedName).catch(() => [] as PublicSignal[]),
+    fetchNewsSignals(typedName).catch(() => [] as PublicSignal[]),
+  ]);
+
   try {
-    const company = await resolveCompanyPage(typedName);
     if (company) {
       resolvedName = company.name;
       const wikiTitle = company.wikipediaTitle || company.name;
@@ -57,11 +62,6 @@ export async function gatherSignals(input: {
   } catch {
     // Live lookup is optional; corpus still applies.
   }
-
-  const [workplace, news] = await Promise.all([
-    fetchWorkplaceSignals(resolvedName).catch(() => [] as PublicSignal[]),
-    fetchNewsSignals(resolvedName).catch(() => [] as PublicSignal[]),
-  ]);
 
   const live = [...workplace, ...news, ...encyclopedia];
   const corpusSignals = corpus?.signals ?? [];

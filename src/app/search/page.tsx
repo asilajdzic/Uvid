@@ -35,6 +35,7 @@ export default async function SearchPage({
               <li key={`${result.slug}-${result.name}`}>
                 <Link
                   href={`/company/${result.slug}?name=${encodeURIComponent(result.name)}`}
+                  prefetch={false}
                   className="flex flex-col gap-1 px-4 py-4 transition-colors hover:bg-paper-sunken focus-visible:bg-paper-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-verified sm:flex-row sm:items-center sm:justify-between"
                 >
                   <span className="font-medium text-ink">{result.name}</span>

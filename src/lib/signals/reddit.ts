@@ -1,4 +1,5 @@
 import { isWorkplaceRelevant } from "@/lib/signals/relevance";
+import { env } from "@/lib/env";
 import type { PublicSignal } from "@/lib/types";
 
 const USER_AGENT =
@@ -69,6 +70,7 @@ export async function fetchRedditWorkplaceSignals(
 
   const arctic = await fetchArcticWorkplaceSignals(name);
   if (arctic.length > 0) return arctic.slice(0, 10);
+  if (env.onVercel) return [];
 
   const comments = await pullPush("comment", name, 40);
   return mapPullPushItems(name, comments, "reddit-c").slice(0, 10);
@@ -85,13 +87,13 @@ async function fetchArcticWorkplaceSignals(
   );
   let posts: PullPushItem[] = [];
 
-  if (comments.length < 3) {
+  if (!env.onVercel && comments.length < 3) {
     posts = await arcticSearch(
       `/posts/search?subreddit=bih&query=${encoded}&limit=10`,
     );
   }
 
-  if (comments.length + posts.length < 2) {
+  if (!env.onVercel && comments.length + posts.length < 2) {
     for (const subreddit of ["bosnia", "sarajevo"] as const) {
       comments = uniqueItems([
         ...comments,
@@ -134,7 +136,9 @@ async function fetchArcticWorkplaceSignals(
 }
 
 async function arcticSearch(path: string): Promise<PullPushItem[]> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const attempts = env.onVercel ? 1 : 2;
+  const timeoutMs = env.onVercel ? 5000 : 12000;
+  for (let attempt = 0; attempt < attempts; attempt++) {
     if (attempt > 0) {
       await new Promise((resolve) => setTimeout(resolve, 1600));
     }
@@ -144,7 +148,7 @@ async function arcticSearch(path: string): Promise<PullPushItem[]> {
           Accept: "application/json",
           "User-Agent": USER_AGENT,
         },
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (response.status === 429 || response.status === 422) {
         continue;

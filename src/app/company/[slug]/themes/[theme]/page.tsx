@@ -8,6 +8,8 @@ import { Tabs } from "@playground/Tabs";
 
 type Props = PageProps<"/company/[slug]/themes/[theme]">;
 
+export const maxDuration = 60;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { theme } = await params;
   return { title: `Theme · ${theme}` };
