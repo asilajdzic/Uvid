@@ -4,7 +4,7 @@ import { SynthesisStatusBanner } from "@/components/synthesis-status";
 import { ThemeInsightCard } from "@/components/theme-insight-card";
 import { Aperture } from "@/components/ui/aperture";
 import { ConfidenceCard } from "@/components/ui/confidence-card";
-import { confidenceAccent, confidenceLabel } from "@/lib/confidence";
+import { clampConfidence, confidenceAccent, confidenceLabel } from "@/lib/confidence";
 import { getCompanyBriefing } from "@/lib/synthesis/briefing";
 import { PRIMARY_THEME_IDS } from "@/lib/types";
 
@@ -25,14 +25,18 @@ export default async function CompanyBriefingPage({
   const { slug } = await params;
   const { name } = await searchParams;
   const briefing = await getCompanyBriefing(slug, name);
+  const overall = clampConfidence(
+    briefing.overallConfidence,
+    briefing.sourceCount,
+  );
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="prose-system flex flex-wrap items-center gap-3 text-xs text-ink-faint">
         <span className="uppercase tracking-[0.14em]">Should you work here?</span>
         <span aria-hidden>·</span>
-        <span className={confidenceAccent(briefing.overallConfidence)}>
-          {confidenceLabel(briefing.overallConfidence)}
+        <span className={confidenceAccent(overall)}>
+          {confidenceLabel(overall)}
         </span>
         <span aria-hidden>·</span>
         <Aperture

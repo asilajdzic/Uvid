@@ -13,11 +13,10 @@ describe("bihSearchQueries", () => {
   it("uses Bosnian work-experience and pay phrases", () => {
     const queries = bihSearchQueries("BH Telecom");
     expect(queries.some((query) => query.includes("iskustva rada"))).toBe(true);
-    expect(queries.some((query) => query.includes("plata iskustvo"))).toBe(
-      true,
-    );
-    expect(queries.some((query) => query.includes('site:plata.ba'))).toBe(true);
+    expect(queries.some((query) => query.includes("site:plata.ba"))).toBe(true);
+    expect(queries.some((query) => query.includes("site:posao.ba"))).toBe(true);
     expect(queries.some((query) => query === `"BH Telecom" plata`)).toBe(true);
+    expect(queries).toHaveLength(4);
   });
 });
 

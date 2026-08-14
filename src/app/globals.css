@@ -142,11 +142,12 @@ body {
   letter-spacing: 0.01em;
 }
 
-/* High confidence: sharp corners, full contrast */
+/* High confidence: sharp corners, stronger verified edge */
 .confidence-high {
   border-radius: var(--radius-high);
   opacity: var(--opacity-high);
-  border-color: color-mix(in srgb, var(--verified) 45%, var(--edge));
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--verified) 55%, var(--edge));
   box-shadow: none;
   filter: none;
 }

@@ -17,6 +17,18 @@ describe("routeSignalToThemes", () => {
     ).toContain("compensation");
   });
 
+  it("sends BAM/maraka mentions to compensation", () => {
+    expect(
+      routeSignalToThemes({
+        id: "reddit-m",
+        kind: "forum",
+        title: "Reddit r/bih",
+        snippet: "Bosnalijek 1500 maraka.",
+        origin: "live",
+      }),
+    ).toContain("compensation");
+  });
+
   it("sends hours and leave talk to work-life", () => {
     expect(
       routeSignalToThemes({

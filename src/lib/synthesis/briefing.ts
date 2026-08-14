@@ -2,11 +2,17 @@ import { gatherSignals } from "@/lib/signals/gather";
 import { unknownBriefing } from "@/lib/synthesis/fallback";
 import { requestGeminiBriefing, SynthesisError } from "@/lib/synthesis/gemini";
 import { toCompanyBriefing } from "@/lib/synthesis/map";
-import { PRIMARY_THEME_IDS, type CompanyBriefing } from "@/lib/types";
+import type { CompanyBriefing } from "@/lib/types";
 import { cache } from "react";
 
-const TTL_MS = 5 * 60 * 1000;
+/** Free-tier: do not re-call Gemini on every refresh. */
+const SUCCESS_TTL_MS = 45 * 60 * 1000;
+const ERROR_TTL_MS = 10 * 60 * 1000;
 const briefingCache = new Map<string, { at: number; value: CompanyBriefing }>();
+
+function cacheTtl(briefing: CompanyBriefing): number {
+  return briefing.synthesisStatus === "fallback" ? ERROR_TTL_MS : SUCCESS_TTL_MS;
+}
 
 export const getCompanyBriefing = cache(async function getCompanyBriefing(
   slug: string,
@@ -14,11 +20,7 @@ export const getCompanyBriefing = cache(async function getCompanyBriefing(
 ): Promise<CompanyBriefing> {
   const key = `${slug}::${nameHint ?? ""}`;
   const hit = briefingCache.get(key);
-  if (
-    hit &&
-    Date.now() - hit.at < TTL_MS &&
-    hit.value.synthesisStatus !== "fallback"
-  ) {
+  if (hit && Date.now() - hit.at < cacheTtl(hit.value)) {
     return hit.value;
   }
 
@@ -48,17 +50,7 @@ export const getCompanyBriefing = cache(async function getCompanyBriefing(
       origin: gathered.origin,
       model,
     });
-    const hasFacts = briefing.themes.some(
-      (theme) => theme.supported.length > 0 || theme.thin.length > 0,
-    );
-    const primaryFilled = briefing.themes.some(
-      (theme) =>
-        PRIMARY_THEME_IDS.includes(theme.id) &&
-        theme.confidence !== "unknown",
-    );
-    if (hasFacts && primaryFilled) {
-      briefingCache.set(key, { at: Date.now(), value: briefing });
-    }
+    briefingCache.set(key, { at: Date.now(), value: briefing });
     return briefing;
   } catch (error) {
     console.error(error);
@@ -67,12 +59,14 @@ export const getCompanyBriefing = cache(async function getCompanyBriefing(
         ? error.message
         : "We could not finish this briefing.";
 
-    return unknownBriefing({
+    const fallback = unknownBriefing({
       slug: gathered.slug,
       name: gathered.name,
       signals: gathered.signals,
       origin: gathered.origin,
       reason,
     });
+    briefingCache.set(key, { at: Date.now(), value: fallback });
+    return fallback;
   }
 });

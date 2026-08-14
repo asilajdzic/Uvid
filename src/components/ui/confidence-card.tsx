@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  clampConfidence,
   confidenceAccent,
   confidenceClass,
   confidenceLabel,
@@ -22,15 +23,16 @@ export function ConfidenceCard({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const visual = clampConfidence(confidence, sourceCount);
   return (
     <article
-      className={`confidence-card relative overflow-hidden border bg-paper-raised p-5 sm:p-6 ${confidenceClass(confidence)}`}
+      className={`confidence-card relative overflow-hidden border bg-paper-raised p-5 sm:p-6 ${confidenceClass(visual)}`}
     >
       <header className="prose-system mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h3 className="text-sm font-medium tracking-wide text-ink">{title}</h3>
-          <p className={`text-xs font-medium ${confidenceAccent(confidence)}`}>
-            {confidenceLabel(confidence)}
+          <p className={`text-xs font-medium ${confidenceAccent(visual)}`}>
+            {confidenceLabel(visual)}
           </p>
         </div>
         <Aperture filled={sourceCount} capacity={sourceCapacity} />

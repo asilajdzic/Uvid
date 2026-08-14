@@ -13,16 +13,9 @@ export class SynthesisError extends Error {
   }
 }
 
-/** Current Flash IDs. Never include gemini-2.5-* — Google blocks those for new API keys. */
-const CURRENT_FLASH_MODELS = [
-  "gemini-3.7-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-flash-lite-latest",
-  "gemini-3.1-flash-lite",
-  "gemini-3.6-flash",
-  "gemini-3.5-flash",
-  "gemini-flash-latest",
-];
+/** Free-tier quotas are per model. Prefer lite; one other model is a separate bucket. */
+const FREE_TIER_LITE = "gemini-3.5-flash-lite";
+const FREE_TIER_FLASH = "gemini-3.7-flash";
 
 type GeminiResponse = {
   text?: string;
@@ -62,14 +55,18 @@ How to use sources:
 - Posao.ba and MojPosao.ba job ads are valid for hiring, listed benefits, locations, and hours.
 - Reddit comments (reddit-...) are first-class for pay, hours, and leave. Quote what people said. One comment = thin / low confidence. Several agreeing comments can stay low. Ignore product chatter (minoxidil, lijekovi) that is not about working there.
 - Wikipedia and Wikidata are for what the company is (CEO, founded, HQ, employees, products). They are NOT required for pay/culture/hours, and they are not a reason to ignore Reddit.
-- Never invent salaries, Glassdoor/Indeed reviews, or star ratings. overallConfidence can be "low" when evidence is only forum talk. That is honest, not a failure.
+- Never invent salaries, Glassdoor/Indeed reviews, or star ratings.
+- Confidence is visual, not a score: "high" (sharp edges) is ONLY allowed when 3 or more independent sources agree. One Reddit comment or a Wikipedia stub is "low" or "unknown", never "high".
+- 0 sources for a theme → confidence MUST be "unknown". 1–2 sources → "low". overallConfidence follows pay, culture, and hours — not encyclopedia facts about what the company sells.
 
 Company: ${input.companyName}
 
 Sources:
 ${sourceBlock || "(none)"}`;
 
-    const models = unique([env.geminiModel, ...CURRENT_FLASH_MODELS]);
+    const configured = env.geminiModel;
+    const otherBucket = isLiteModel(configured) ? FREE_TIER_FLASH : FREE_TIER_LITE;
+    const models = unique([configured, otherBucket]);
 
     let lastError = "Gemini returned no usable response";
 
@@ -113,10 +110,16 @@ ${sourceBlock || "(none)"}`;
             sourceIds: theme.sourceIds.filter((id) => allowedIds.has(id)),
           }));
 
+          if (model !== configured) {
+            console.warn(`[uvid] Gemini used ${model} (free-tier fallback)`);
+          }
+
           return { ...briefing.data, themes: cleanedThemes };
         } catch (error) {
           lastError = sanitizeError(error);
-          if (isUnavailableModel(error) || isQuotaError(error)) break;
+          if (isUnavailableModel(error) || isQuotaError(error)) {
+            break;
+          }
         }
       }
     }
@@ -175,6 +178,10 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+function isLiteModel(model: string): boolean {
+  return /lite/i.test(model);
+}
+
 function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))];
 }
@@ -185,7 +192,7 @@ function sanitizeError(error: unknown): string {
   const message = apiErrorMessage(cleaned) ?? cleaned;
 
   if (isUnavailableModel(error)) {
-    return "This Gemini model is not available for new API keys. Set GEMINI_MODEL to gemini-3.7-flash or gemini-3.5-flash-lite.";
+    return "This Gemini model is not available for new API keys. Set GEMINI_MODEL to gemini-3.5-flash-lite.";
   }
   if (isQuotaError(error)) {
     return "Gemini quota exceeded. Try GEMINI_MODEL=gemini-3.5-flash-lite, or wait and retry.";

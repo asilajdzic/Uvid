@@ -1,5 +1,27 @@
 import type { ConfidenceLevel } from "@/lib/types";
 
+/** Sharp / high-confidence treatment needs several independent sources. */
+export const HIGH_CONFIDENCE_MIN_SOURCES = 3;
+
+export function clampConfidence(
+  level: ConfidenceLevel,
+  sourceCount: number,
+): ConfidenceLevel {
+  if (sourceCount <= 0) return "unknown";
+  if (sourceCount < HIGH_CONFIDENCE_MIN_SOURCES && level === "high") {
+    return "low";
+  }
+  return level;
+}
+
+export function strongerConfidence(
+  a: ConfidenceLevel,
+  b: ConfidenceLevel,
+): ConfidenceLevel {
+  const rank = { unknown: 0, low: 1, high: 2 } as const;
+  return rank[a] >= rank[b] ? a : b;
+}
+
 export function confidenceLabel(level: ConfidenceLevel): string {
   switch (level) {
     case "high":

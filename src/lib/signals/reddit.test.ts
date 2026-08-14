@@ -20,6 +20,23 @@ describe("mapPullPushItems", () => {
     expect(signals[0]?.snippet).toContain("plata");
   });
 
+  it("keeps a short BAM salary mention without the word plata", () => {
+    const signals = mapPullPushItems(
+      "Bosnalijek",
+      [
+        {
+          subreddit: "bih",
+          permalink:
+            "/r/bih/comments/1l8y34d/magistri_farmacije/mx8fxlt/",
+          body: "Bosnalijek 1500 maraka. U JUAS ko upadne taj je i unuke osigurao.",
+        },
+      ],
+      "t",
+    );
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.snippet).toContain("1500 maraka");
+  });
+
   it("drops product chatter that is not about working there", () => {
     const signals = mapPullPushItems(
       "Bosnalijek",

@@ -1,12 +1,17 @@
+import { clampConfidence, strongerConfidence } from "@/lib/confidence";
 import { THEME_IDS } from "@/lib/synthesis/schema";
 import { routeSignalToThemes } from "@/lib/synthesis/theme-routing";
-import { THEME_TITLES } from "@/lib/types";
+import { PRIMARY_THEME_IDS, THEME_TITLES } from "@/lib/types";
 import type {
   CompanyBriefing,
   PublicSignal,
   ThemeInsight,
 } from "@/lib/types";
 import type { ModelBriefing } from "@/lib/synthesis/schema";
+
+const ENCYCLOPEDIA_KINDS = new Set(["wikipedia", "wikidata"]);
+const UNKNOWN_THEME_SUMMARY =
+  "Not enough public discussion to describe this theme yet. Treat it as unknown, not negative.";
 
 export function toCompanyBriefing(input: {
   slug: string;
@@ -50,8 +55,7 @@ export function toCompanyBriefing(input: {
   ).map((id) => ({
     id,
     title: THEME_TITLES[id],
-    summary:
-      "Not enough public discussion to describe this theme yet. Treat it as unknown, not negative.",
+    summary: UNKNOWN_THEME_SUMMARY,
     confidence: "unknown" as const,
     sourceCount: 0,
     sourceCapacity: 5,
@@ -66,17 +70,25 @@ export function toCompanyBriefing(input: {
       (a, b) => THEME_IDS.indexOf(a.id) - THEME_IDS.indexOf(b.id),
     ),
     input.signals,
-  );
+  ).map(applyEvidenceCeiling);
 
-  const cited = themes.reduce((count, theme) => count + theme.sources.length, 0);
+  const primary = themes.filter((theme) => PRIMARY_THEME_IDS.includes(theme.id));
+  const primarySourceIds = new Set(
+    primary.flatMap((theme) => theme.sources.map((source) => source.id)),
+  );
+  const overallCount = Math.min(primarySourceIds.size, 5);
+  const strongestPrimary = primary.reduce(
+    (best, theme) => strongerConfidence(best, theme.confidence),
+    "unknown" as const,
+  );
 
   return {
     slug: input.slug,
     name: input.name,
     headline: input.model.headline,
     synthesizedSummary: input.model.synthesizedSummary,
-    overallConfidence: input.model.overallConfidence,
-    sourceCount: Math.min(cited || input.signals.length, 5),
+    overallConfidence: clampConfidence(strongestPrimary, overallCount),
+    sourceCount: overallCount,
     sourceCapacity: 5,
     lastUpdated: new Date().toISOString().slice(0, 10),
     themes,
@@ -126,4 +138,27 @@ function attachUnofficialThemeSources(
   return THEME_IDS.map((id) => byId.get(id)).filter(
     (theme): theme is ThemeInsight => Boolean(theme),
   );
+}
+
+function applyEvidenceCeiling(theme: ThemeInsight): ThemeInsight {
+  const sources = PRIMARY_THEME_IDS.includes(theme.id)
+    ? theme.sources.filter((source) => !ENCYCLOPEDIA_KINDS.has(source.kind))
+    : theme.sources;
+  const sourceCount = Math.min(sources.length, 5);
+  const confidence = clampConfidence(theme.confidence, sourceCount);
+
+  if (sourceCount === 0) {
+    return {
+      ...theme,
+      sources: [],
+      sourceCount: 0,
+      confidence: "unknown",
+      supported: [],
+      thin: [],
+      unknown: ["No public signal for this theme"],
+      summary: UNKNOWN_THEME_SUMMARY,
+    };
+  }
+
+  return { ...theme, sources, sourceCount, confidence };
 }

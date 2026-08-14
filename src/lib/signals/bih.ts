@@ -95,6 +95,7 @@ export async function fetchBihWorkplaceSignals(
   ]);
   const encoded = encodeURIComponent(companyName);
   const boardUrls = [
+    `https://www.plata.ba/?s=${encoded}`,
     `https://www.mojposao.ba/poslovi?search%5Bkeyword%5D=${encoded}`,
     `https://www.posao.ba/?s=${encoded}`,
   ];
@@ -112,15 +113,22 @@ export async function fetchBihWorkplaceSignals(
     seen.add(key);
     unique.push(signal);
   }
-  return unique.slice(0, 10);
+  return unique.slice(0, 12);
 }
 
 async function searchIndexedWeb(companyName: string): Promise<PublicSignal[]> {
   const queries = bihSearchQueries(companyName);
-  const batches = await Promise.all(
-    queries.map((query, index) => duckDuckGo(query, companyName, index)),
-  );
-  return batches.flat();
+  const results: PublicSignal[] = [];
+  for (let i = 0; i < queries.length; i += 2) {
+    const batch = queries.slice(i, i + 2);
+    const parts = await Promise.all(
+      batch.map((query, offset) =>
+        duckDuckGo(query, companyName, i + offset),
+      ),
+    );
+    results.push(...parts.flat());
+  }
+  return results;
 }
 
 async function duckDuckGo(
@@ -245,7 +253,7 @@ async function fetchAllowlistedPages(
   });
 
   const pages = await Promise.all(
-    unique.slice(0, 4).map(async (url, index) => {
+    unique.slice(0, 6).map(async (url, index) => {
       try {
         const response = await fetch(url, {
           headers: {

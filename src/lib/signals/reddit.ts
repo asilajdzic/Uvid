@@ -4,7 +4,10 @@ import type { PublicSignal } from "@/lib/types";
 const USER_AGENT =
   "Uvid/0.1 (employer signal synthesis; educational project)";
 
+const ARCTIC_BASE = "https://arctic-shift.photon-reddit.com/api";
+
 export interface PullPushItem {
+  id?: string;
   body?: string;
   title?: string;
   selftext?: string;
@@ -64,17 +67,100 @@ export async function fetchRedditWorkplaceSignals(
   const name = companyName.trim();
   if (!name) return [];
 
-  const [comments, payComments, posts] = await Promise.all([
-    pullPush("comment", name, 50),
-    pullPush("comment", `${name} plata`, 20),
-    pullPush("submission", name, 20),
-  ]);
+  const arctic = await fetchArcticWorkplaceSignals(name);
+  if (arctic.length > 0) return arctic.slice(0, 10);
+
+  const comments = await pullPush("comment", name, 40);
+  return mapPullPushItems(name, comments, "reddit-c").slice(0, 10);
+}
+
+async function fetchArcticWorkplaceSignals(
+  companyName: string,
+): Promise<PublicSignal[]> {
+  const encoded = encodeURIComponent(companyName);
+  // Comment body search is where BiH employers actually show up. Keep it
+  // sequential — Arctic 422s parallel bursts with "slow down".
+  let comments = await arcticSearch(
+    `/comments/search?subreddit=bih&body=${encoded}&limit=20`,
+  );
+  let posts: PullPushItem[] = [];
+
+  if (comments.length < 3) {
+    posts = await arcticSearch(
+      `/posts/search?subreddit=bih&query=${encoded}&limit=10`,
+    );
+  }
+
+  if (comments.length + posts.length < 2) {
+    for (const subreddit of ["bosnia", "sarajevo"] as const) {
+      comments = uniqueItems([
+        ...comments,
+        ...(await arcticSearch(
+          `/comments/search?subreddit=${subreddit}&body=${encoded}&limit=15`,
+        )),
+      ]);
+      if (comments.length >= 3) break;
+      posts = uniqueItems([
+        ...posts,
+        ...(await arcticSearch(
+          `/posts/search?subreddit=${subreddit}&query=${encoded}&limit=8`,
+        )),
+      ]);
+      if (comments.length + posts.length >= 3) break;
+    }
+  }
+
+  posts = uniqueItems(posts).slice(0, 3);
+  comments = uniqueItems(comments).slice(0, 25);
+  if (posts.length === 0 && comments.length === 0) return [];
+
+  const threadComments: PullPushItem[] = [];
+  for (const post of posts) {
+    const id = redditId(post.id);
+    if (!id) continue;
+    threadComments.push(
+      ...(await arcticSearch(`/comments/search?link_id=${id}&limit=50`)),
+    );
+  }
 
   return [
-    ...mapPullPushItems(name, comments, "reddit-c"),
-    ...mapPullPushItems(name, payComments, "reddit-p"),
-    ...mapPullPushItems(name, posts, "reddit-s"),
-  ].slice(0, 10);
+    ...mapPullPushItems(companyName, posts, "reddit-s"),
+    ...mapPullPushItems(
+      companyName,
+      uniqueItems([...comments, ...threadComments]),
+      "reddit-c",
+    ),
+  ];
+}
+
+async function arcticSearch(path: string): Promise<PullPushItem[]> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, 1600));
+    }
+    try {
+      const response = await fetch(`${ARCTIC_BASE}${path}`, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": USER_AGENT,
+        },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (response.status === 429 || response.status === 422) {
+        continue;
+      }
+      if (!response.ok) return [];
+      const data = (await response.json()) as {
+        data?: PullPushItem[];
+        error?: string;
+      };
+      if (!Array.isArray(data.data)) return [];
+      return data.data;
+    } catch {
+      // Retry once on timeout / network.
+    }
+  }
+  return [];
 }
 
 async function pullPush(
@@ -92,7 +178,7 @@ async function pullPush(
         Accept: "application/json",
         "User-Agent": USER_AGENT,
       },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(6000),
     });
     if (!response.ok) return [];
     const data = (await response.json()) as { data?: PullPushItem[] };
@@ -102,7 +188,7 @@ async function pullPush(
   }
 }
 
-function keepRedditItem(
+export function keepRedditItem(
   companyName: string,
   item: PullPushItem,
   text: string,
@@ -114,7 +200,29 @@ function keepRedditItem(
     haystack.includes(name) || haystack.includes(name.replace(/\s+/g, ""));
   if (!named) return false;
   const local = /^(bih|bosnia|sarajevo)$/i.test(item.subreddit ?? "");
-  return local && /firma|kompanij|industrija|farmaceut|apotek/i.test(text);
+  return (
+    local &&
+    /firma|kompanij|industrija|farmaceut|apotek|poslodavc|zarad|maraka|predstavni/i.test(
+      text,
+    )
+  );
+}
+
+function uniqueItems(items: PullPushItem[]): PullPushItem[] {
+  const seen = new Set<string>();
+  const unique: PullPushItem[] = [];
+  for (const item of items) {
+    const key = redditId(item.id) || item.permalink || `${item.title}-${item.body}`;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(item);
+  }
+  return unique;
+}
+
+function redditId(value?: string): string | undefined {
+  if (!value) return undefined;
+  return value.replace(/^t[13]_/, "");
 }
 
 function redditUrl(permalink?: string): string | undefined {

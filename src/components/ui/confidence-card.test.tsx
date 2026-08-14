@@ -14,12 +14,13 @@ describe("ConfidenceCard", () => {
     expect(screen.getByText("Peers describe a calm team.")).toBeInTheDocument();
   });
 
-  it("labels unknown without inventing a score", () => {
+  it("will not show well supported when the aperture is empty", () => {
     render(
-      <ConfidenceCard title="Compensation" confidence="unknown" sourceCount={0}>
+      <ConfidenceCard title="Compensation" confidence="high" sourceCount={0}>
         <p>No public pay trail.</p>
       </ConfidenceCard>,
     );
     expect(screen.getByText("Unknown")).toBeInTheDocument();
+    expect(screen.queryByText("Well supported")).not.toBeInTheDocument();
   });
 });

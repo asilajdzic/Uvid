@@ -26,7 +26,7 @@ function loadEnvLocal() {
 loadEnvLocal();
 
 const apiKey = process.env.GEMINI_API_KEY ?? "";
-const model = process.env.GEMINI_MODEL ?? "gemini-3.7-flash";
+const model = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
 console.log("key_present", apiKey.length > 8);
 console.log("key_prefix", apiKey.slice(0, 4));
