@@ -4,6 +4,7 @@ import { routeSignalToThemes } from "@/lib/synthesis/theme-routing";
 import { PRIMARY_THEME_IDS, THEME_TITLES } from "@/lib/types";
 import type {
   CompanyBriefing,
+  ConfidenceLevel,
   PublicSignal,
   ThemeInsight,
 } from "@/lib/types";
@@ -77,9 +78,9 @@ export function toCompanyBriefing(input: {
     primary.flatMap((theme) => theme.sources.map((source) => source.id)),
   );
   const overallCount = Math.min(primarySourceIds.size, 5);
-  const strongestPrimary = primary.reduce(
+  const strongestPrimary = primary.reduce<ConfidenceLevel>(
     (best, theme) => strongerConfidence(best, theme.confidence),
-    "unknown" as const,
+    "unknown",
   );
 
   return {
