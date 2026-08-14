@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/lighthouse.*
+/docs/lighthouse-home-mobile.json
+/node-compile-cache
 
 # next.js
 /.next/

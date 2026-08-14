@@ -1,43 +1,58 @@
 # Accessibility & performance audit
 
-Date: 14 Aug 2026 · Scope: local app (this revision), not the older production build.
+Date: 15 Aug 2026 · Live URL: [https://uvid-tau.vercel.app](https://uvid-tau.vercel.app)
 
-## Coverage (Vitest + v8, 14 Aug 2026)
+## Lighthouse (mobile)
 
-```
-src/components    100% statements / 100% lines
-playground         69% statements / 72% lines
-```
+Tool: Lighthouse 13.4.1 (headless Chrome, mobile preset) · axe-core 4.13.0 inside Lighthouse.  
+Page: `/` (home). Summary: [docs/lighthouse-home-mobile-summary.json](./docs/lighthouse-home-mobile-summary.json).
 
-53 tests passing. Product components (search form, chrome, cards, aperture, synthesis banner, page shell, theme card) are fully covered. That meets “≥50% of components.”
+| Category | Score |
+| --- | ---: |
+| Performance | **95** |
+| Accessibility | **98** |
+| Best practices | **100** |
+| SEO | **100** |
 
-## What I ran
+Mobile metrics: FCP 1.4s · LCP 2.4s · TBT 90ms · CLS 0 · Speed Index 3.9s.
 
-1. **axe-core** in Vitest (`src/components/a11y.test.tsx`) on the search + confidence + disclosure cluster. Color-contrast is disabled in jsdom (no real layout/CSS cascade); contrast was checked against the tokens below instead.
-2. **Keyboard check** of Disclosure, Tabs, and Modal (`playground/NOTES.md`): Tab, arrows, Enter/Space, Escape, visible focus rings.
-3. **Lighthouse** should be re-run on the production URL after this revision is deployed (mobile + desktop). Target: 90+; bar to pass: 85+. Until that deploy, scores from the old live site are not evidence for this code.
+Target was 90+. Home meets it on all four categories. A company briefing can score lower on performance because gather + Gemini may take tens of seconds; that is data work, not the shell.
 
-## Contrast (WCAG 2.1 AA)
+## Accessibility (axe)
 
-Paper `#faf8f3`. Old `--ink-faint` `#8a8478` was about **3.5:1** on paper (fail for small text). Old `--gap` `#ba7517` was similarly weak for “Thin evidence” labels. Cards also used **opacity 0.75–0.82**, which further washed body text.
+**Lighthouse / axe-core 4.13.0 on production home — 21 passes, 1 fail.**
+
+Passes include: `color-contrast`, `document-title`, `html-has-lang`, `label`, `link-name`, `button-name`, `skip-link`, `landmark-one-main`, `target-size`, and ARIA name/role/attribute checks.
+
+Fail: `heading-order` — home is `h1` then confidence cards use `h3`, so `h2` is skipped. Not a contrast or keyboard failure. Residual.
+
+**Vitest axe** (`src/components/a11y.test.tsx`): 15 Aug 2026, **1 passed**. Cluster: search form, confidence card, aperture, disclosure. Color-contrast is off in jsdom (no real CSS); Lighthouse above is the contrast proof (`color-contrast` score 1).
+
+WAVE was not run; Lighthouse’s axe engine is the submitted output.
 
 ## One concrete improvement from the audit
 
-1. Darkened `--ink-faint` to `#5f5a52` and `--gap` to `#8a5410` so labels meet **≥4.5:1** on paper.
-2. Removed card opacity (`confidence-low` / `confidence-unknown` now `opacity: 1`). Soft edges and dashed borders still signal low/unknown without lowering contrast.
-3. Modal: added **`aria-describedby`** (screen readers get the body, not only the title) and **lock `body` scroll** while open — both gaps vs APG / the shadcn dialog notes in `playground/NOTES.md`.
+**Contrast on faint labels.** Old `--ink-faint` `#8a8478` was about **3.5:1** on paper `#faf8f3` (fail for small text). Cards also used opacity 0.75–0.82, which washed body text further.
 
-## Other AA practices in this revision
+Change:
+
+- `--ink-faint` → `#5f5a52` (**6.44:1** on paper)
+- `--gap` → `#8a5410` (**5.90:1**) for “Thin evidence”
+- Card opacity → `1` (soft corners / dashed border still mark low/unknown)
+
+WCAG 2.1 AA for normal text is **4.5:1**. After the change, Lighthouse `color-contrast` passes.
+
+Also from the same pass: modal `aria-describedby` and lock body scroll while open.
+
+## Other AA in the app
 
 - `html lang="en"`
 - Skip link to `#main`
-- Search input has a visible-name via `sr-only` label
+- Search input named with an `sr-only` label
 - Primary nav `aria-label`
-- Aperture uses `aria-label` (“Sources: 3 of 5”), not stars
-- Loading region `aria-busy` / `aria-live`
-- Error and 404 pages do not dump stack traces
-- `/playground` is not in the header and 404s in production
+- Aperture `aria-label` (“Sources: 3 of 5”), not stars
+- Error / 404 pages do not dump stack traces
 
-## Residual risk
+## Tests / coverage
 
-jsdom cannot prove color-contrast or Lighthouse performance. After deploy, run Lighthouse (mobile) and WAVE or axe DevTools on `/`, `/search?q=Bosnalijek`, and a briefing, and paste scores into this file.
+See [TESTING.md](./TESTING.md). `src/components` is 100% statements (63 tests, 15 Aug 2026).

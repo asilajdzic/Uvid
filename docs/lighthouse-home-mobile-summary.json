@@ -1,0 +1,30 @@
+{
+  "url": "https://uvid-tau.vercel.app/",
+  "formFactor": "mobile",
+  "fetchTime": "2026-08-14T23:48:36.873Z",
+  "lighthouseVersion": "13.4.1",
+  "axeCore": "4.13.0",
+  "categories": {
+    "performance": 95,
+    "accessibility": 98,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "metrics": {
+    "first-contentful-paint": "1.4 s",
+    "largest-contentful-paint": "2.4 s",
+    "speed-index": "3.9 s",
+    "total-blocking-time": "90 ms",
+    "cumulative-layout-shift": "0"
+  },
+  "accessibility": {
+    "passed": 21,
+    "failed": [
+      {
+        "id": "heading-order",
+        "title": "Heading elements are not in a sequentially-descending order",
+        "note": "Home uses h1 then ConfidenceCard h3 (skips h2)."
+      }
+    ]
+  }
+}
