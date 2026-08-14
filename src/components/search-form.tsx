@@ -33,7 +33,7 @@ export function SearchForm({
   return (
     <form onSubmit={onSubmit} className="prose-system w-full max-w-xl">
       <label htmlFor="company-search" className="sr-only">
-        Search for a company
+        Search for a company you might work at
       </label>
       <div className="flex gap-2">
         <input
@@ -42,13 +42,13 @@ export function SearchForm({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus={autofocus}
-          placeholder="Search a company name…"
-          className={`${inputSize} min-w-0 flex-1 rounded-[2px] border border-edge-strong bg-paper-raised text-ink outline-none placeholder:text-ink-faint focus:border-verified`}
+          placeholder="npr. BH Telecom, Bosnalijek, Bingo…"
+          className={`${inputSize} min-w-0 flex-1 rounded-[2px] border border-edge-strong bg-paper-raised text-ink outline-none placeholder:text-ink-faint focus:border-verified focus-visible:ring-2 focus-visible:ring-verified focus-visible:ring-offset-2 focus-visible:ring-offset-paper`}
         />
         <button
           type="submit"
           disabled={isPending}
-          className={`${inputSize} shrink-0 rounded-[2px] bg-ink px-5 font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-60`}
+          className={`${inputSize} shrink-0 rounded-[2px] bg-ink px-5 font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-60 outline-none focus-visible:ring-2 focus-visible:ring-verified focus-visible:ring-offset-2 focus-visible:ring-offset-paper`}
         >
           {isPending ? "Searching…" : "Search"}
         </button>

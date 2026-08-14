@@ -20,11 +20,11 @@ const editorialSerif = Source_Serif_4({
 
 export const metadata: Metadata = {
   title: {
-    default: "Uvid — employer signal synthesis",
+    default: "Uvid — pay, culture, and work-life",
     template: "%s · Uvid",
   },
   description:
-    "Search a company. Uvid synthesizes public employer signals into a confidence-scored, source-cited briefing — explicit about what is known, thin, or unknown.",
+    "Search a company before you apply. Uvid synthesizes public signals about compensation, culture, and work-life into a confidence-scored, source-cited briefing.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,8 +39,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
+        <a
+          href="#main"
+          className="prose-system sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper-raised focus:px-3 focus:py-2 focus:text-sm focus:text-ink focus:outline-none focus:ring-2 focus:ring-verified"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>

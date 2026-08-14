@@ -1,51 +1,68 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlaceholderPage } from "@/components/placeholder-page";
-import { demoBriefing } from "@/lib/mock-briefing";
+import { sourceKindLabel, sourceOriginLabel } from "@/lib/copy";
+import { getCompanyBriefing } from "@/lib/synthesis/briefing";
+import { Disclosure } from "@playground/Disclosure";
 
 type Props = PageProps<"/company/[slug]/sources">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: `Sources · ${slug}` };
+  const briefing = await getCompanyBriefing(slug);
+  return { title: `Sources · ${briefing.name}` };
 }
 
 export default async function CompanySourcesPage({ params }: Props) {
   const { slug } = await params;
-  const isDemo = slug === demoBriefing.slug;
-  const sources = isDemo
-    ? demoBriefing.themes.flatMap((theme) =>
-        theme.sources.map((source) => ({ ...source, theme: theme.title })),
-      )
-    : [];
+  const briefing = await getCompanyBriefing(slug);
+  const sources = briefing.themes.flatMap((theme) =>
+    theme.sources.map((source) => ({ ...source, theme: theme.title })),
+  );
 
   return (
     <PlaceholderPage
+      eyebrow="Sources"
       title="Sources"
-      description="Every claim in a briefing should resolve to a citable public signal. This page will list source kind, title, date, and excerpt — system voice, not editorial."
+      description="Every claim traces to a public page or comment we actually found — titles, excerpts, and links, not a review score."
     >
       <p className="prose-system text-sm text-ink-muted">
-        <Link href={`/company/${slug}`} className="underline-offset-2 hover:underline">
+        <Link
+          href={`/company/${slug}`}
+          className="underline-offset-2 hover:underline"
+        >
           ← Back to briefing
         </Link>
       </p>
       {sources.length > 0 ? (
-        <ul className="prose-system divide-y divide-edge border border-edge bg-paper-raised">
+        <div className="space-y-3">
           {sources.map((source) => (
-            <li key={`${source.id}-${source.theme}`} className="px-4 py-4">
+            <Disclosure
+              key={`${source.id}-${source.theme}`}
+              title={`${sourceKindLabel(source.kind)} · ${source.title}`}
+            >
               <p className="text-xs uppercase tracking-wide text-ink-faint">
-                {source.kind} · {source.theme}
+                {sourceOriginLabel(source.origin)} · cited in {source.theme}
               </p>
-              <p className="mt-1 font-medium text-ink">{source.title}</p>
-              {source.snippet ? (
-                <p className="mt-2 text-sm text-ink-muted">{source.snippet}</p>
+              {source.snippet ? <p className="mt-2">{source.snippet}</p> : null}
+              {source.url ? (
+                <p className="mt-2">
+                  <a
+                    href={source.url}
+                    className="text-verified underline-offset-2 hover:underline"
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Open source
+                  </a>
+                </p>
               ) : null}
-            </li>
+            </Disclosure>
           ))}
-        </ul>
+        </div>
       ) : (
         <p className="prose-system text-ink-muted">
-          No crawled sources yet for this slug.
+          No public sources were attached to this briefing.
         </p>
       )}
     </PlaceholderPage>

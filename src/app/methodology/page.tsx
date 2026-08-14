@@ -10,14 +10,15 @@ export const metadata: Metadata = {
 export default function MethodologyPage() {
   return (
     <PlaceholderPage
+      eyebrow="How it works"
       title="Methodology"
-      description="Confidence is not a star rating. It is a statement about how much independent public evidence supports a claim — and the interface teaches that before you read the label."
+      description="Confidence is not a star rating. For pay, culture, and hours we prefer public workplace discussion over encyclopedia stubs — and we still will not invent a salary or a Glassdoor score."
     >
       <div className="grid gap-4">
         <ConfidenceCard title="High confidence" confidence="high" sourceCount={5}>
           <p>
-            Sharp corners, full opacity, teal accent. Multiple independent sources
-            converge. Editorial voice earns authority here.
+            Sharp corners, full opacity, teal accent. Several independent sources
+            agree. Treat this as well supported, still not a score.
           </p>
         </ConfidenceCard>
         <ConfidenceCard title="Low confidence" confidence="low" sourceCount={2}>
@@ -36,12 +37,22 @@ export default function MethodologyPage() {
       <div className="prose-system rounded-[2px] border border-edge bg-paper-raised p-5">
         <h2 className="text-sm font-medium text-ink">Source aperture</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Source count is shown as a literal aperture — filled and empty dots — so it
-          cannot be mistaken for a review score.
+          Source count is shown as filled and empty dots so it cannot be mistaken for
+          a review score.
         </p>
         <div className="mt-4">
           <Aperture filled={3} capacity={5} />
         </div>
+      </div>
+      <div className="prose-system rounded-[2px] border border-edge bg-paper-raised p-5">
+        <h2 className="text-sm font-medium text-ink">What we look for</h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+          For Bosnian employers we look for Plata.ba salary pages, Posao.ba /
+          MojPosao.ba profiles and ads, then indexed web results for
+          “iskustva rada” and “plata iskustvo” — including Reddit and Facebook
+          posts that search engines already show. We do not log into Facebook
+          groups or scrape Glassdoor. A single anecdote stays thin.
+        </p>
       </div>
     </PlaceholderPage>
   );

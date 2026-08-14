@@ -11,12 +11,12 @@
   --paper-sunken: #f3efe6;
   --ink: #1c1a17;
   --ink-muted: #5c574e;
-  --ink-faint: #8a8478;
+  --ink-faint: #5f5a52;
 
   /* Confidence signals */
   --verified: #0f6e56;
   --verified-soft: color-mix(in srgb, var(--verified) 12%, var(--paper));
-  --gap: #ba7517;
+  --gap: #8a5410;
   --gap-soft: color-mix(in srgb, var(--gap) 12%, var(--paper));
 
   /* Borders */
@@ -28,7 +28,7 @@
   --opacity-high: 1;
   --radius-high: 2px;
   --focus-low: 1.1px;
-  --opacity-low: 0.82;
+  --opacity-low: 1;
   --radius-low: 14px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -180,7 +180,7 @@ body {
 
 .confidence-unknown {
   border-radius: var(--radius-low);
-  opacity: 0.75;
+  opacity: 1;
   border-style: dashed;
   border-color: color-mix(in srgb, var(--ink-faint) 55%, transparent);
   background: color-mix(in srgb, var(--paper-sunken) 80%, transparent);

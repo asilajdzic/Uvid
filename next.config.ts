@@ -1,10 +1,14 @@
+import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
 import path from "node:path";
 
+const projectDir = path.join(__dirname);
+loadEnvConfig(projectDir, process.env.NODE_ENV !== "production", undefined, true);
+
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@google/genai"],
   turbopack: {
-    // Keep resolution rooted in this app (parent folders may have lockfiles).
-    root: path.join(__dirname),
+    root: projectDir,
   },
 };
 

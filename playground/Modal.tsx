@@ -39,6 +39,7 @@ export function Modal({ title, triggerLabel, children }: ModalProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const titleId = useId();
+  const descriptionId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
@@ -83,6 +84,9 @@ export function Modal({ title, triggerLabel, children }: ModalProps) {
       node.setAttribute("inert", "");
     });
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -116,6 +120,7 @@ export function Modal({ title, triggerLabel, children }: ModalProps) {
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
       inertTargets.forEach((node) => {
         node.removeAttribute("aria-hidden");
         node.removeAttribute("inert");
@@ -147,6 +152,7 @@ export function Modal({ title, triggerLabel, children }: ModalProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
+                aria-describedby={descriptionId}
                 tabIndex={-1}
                 className="relative z-10 w-full max-w-md border border-edge bg-paper-raised p-5 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-verified"
               >
@@ -165,7 +171,12 @@ export function Modal({ title, triggerLabel, children }: ModalProps) {
                     Close
                   </button>
                 </div>
-                <div className="space-y-4 text-sm text-ink-muted">{children}</div>
+                <div
+                  id={descriptionId}
+                  className="space-y-4 text-sm text-ink-muted"
+                >
+                  {children}
+                </div>
               </div>
             </div>,
             document.body,
