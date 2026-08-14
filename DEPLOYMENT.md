@@ -13,7 +13,7 @@ Signed off for this revision (local): 14 Aug 2026.
 Set these in Vercel before promoting this revision (names changed from the scaffold `LLM_*` keys):
 
 - [ ] `GEMINI_API_KEY` set (Google AI Studio)
-- [ ] `GEMINI_MODEL=gemini-3.5-flash-lite` (free-tier; `gemini-3.7-flash` is a separate backup bucket)
+- [ ] `GEMINI_MODEL=auto` (3.5 Flash Lite → 3.1 Flash Lite → unused Flash; do not pin 3.5/3.6/3.7 Flash after their 20/day cap)
 - [ ] `NEXT_PUBLIC_APP_URL` set to `https://uvid-tau.vercel.app`
 - [ ] `NEWS_API_KEY` only if you opted into NewsAPI
 

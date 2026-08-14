@@ -13,9 +13,32 @@ export class SynthesisError extends Error {
   }
 }
 
-/** Free-tier quotas are per model. Prefer lite; one other model is a separate bucket. */
-const FREE_TIER_LITE = "gemini-3.5-flash-lite";
-const FREE_TIER_FLASH = "gemini-3.7-flash";
+/**
+ * Free-tier quotas are per model ID (AI Studio: RPM / TPM / RPD).
+ * Gemini cannot pick "whatever still has quota" — we walk IDs that actually
+ * have remaining daily requests and skip image/TTS/embedding/agent SKUs.
+ *
+ * 3.5 / 3.6 / 3.7 Flash are 5 RPM and 20 RPD; once RPD is spent, probing
+ * them only 429s. Lites are 15 RPM / 500 RPD.
+ */
+const AUTO_POOL = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3-flash",
+  "gemini-2.5-flash-lite",
+] as const;
+
+/** Models already 429'd in this process — skip so we do not burn leftover quota probing. */
+const quotaExhausted = new Set<string>();
+
+export function freeTierModelPool(configured?: string): string[] {
+  const pool = [...AUTO_POOL];
+  const pinned = configured?.trim();
+  if (!pinned || pinned === "auto") {
+    return pool.filter((model) => !quotaExhausted.has(model));
+  }
+  return unique([pinned, ...pool]).filter((model) => !quotaExhausted.has(model));
+}
 
 type GeminiResponse = {
   text?: string;
@@ -64,9 +87,7 @@ Company: ${input.companyName}
 Sources:
 ${sourceBlock || "(none)"}`;
 
-    const configured = env.geminiModel;
-    const otherBucket = isLiteModel(configured) ? FREE_TIER_FLASH : FREE_TIER_LITE;
-    const models = unique([configured, otherBucket]);
+    const models = freeTierModelPool(env.geminiModel);
 
     let lastError = "Gemini returned no usable response";
 
@@ -110,14 +131,14 @@ ${sourceBlock || "(none)"}`;
             sourceIds: theme.sourceIds.filter((id) => allowedIds.has(id)),
           }));
 
-          if (model !== configured) {
-            console.warn(`[uvid] Gemini used ${model} (free-tier fallback)`);
-          }
-
           return { ...briefing.data, themes: cleanedThemes };
         } catch (error) {
           lastError = sanitizeError(error);
-          if (isUnavailableModel(error) || isQuotaError(error)) {
+          if (isQuotaError(error)) {
+            quotaExhausted.add(model);
+            break;
+          }
+          if (isUnavailableModel(error)) {
             break;
           }
         }
@@ -178,10 +199,6 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-function isLiteModel(model: string): boolean {
-  return /lite/i.test(model);
-}
-
 function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))];
 }
@@ -195,7 +212,7 @@ function sanitizeError(error: unknown): string {
     return "This Gemini model is not available for new API keys. Set GEMINI_MODEL to gemini-3.5-flash-lite.";
   }
   if (isQuotaError(error)) {
-    return "Gemini quota exceeded. Try GEMINI_MODEL=gemini-3.5-flash-lite, or wait and retry.";
+    return "Gemini quota exceeded on every free-tier model we tried. Wait for the daily reset, or retry later.";
   }
 
   return message.slice(0, 180);

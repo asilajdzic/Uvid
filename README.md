@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000). Search **Bosnalijek** or **
 | Key | Scope | Notes |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Server | Required for live synthesis |
-| `GEMINI_MODEL` | Server | Default `gemini-3.5-flash-lite` (free-tier). `gemini-3.7-flash` is a separate quota bucket used only if lite is exhausted. |
+| `GEMINI_MODEL` | Server | `auto` (default) tries 3.5 Flash Lite, then 3.1 Flash Lite, then unused Flash SKUs. 3.5/3.6/3.7 Flash are 20 requests/day — pin one only if that bucket still has quota. |
 | `NEXT_PUBLIC_APP_URL` | Public | Canonical URL in production |
 | `NEWS_API_KEY` | Server | Optional |
 

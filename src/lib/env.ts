@@ -56,7 +56,7 @@ export const env = {
     return present(process.env.GEMINI_API_KEY);
   },
   get geminiModel() {
-    return present(process.env.GEMINI_MODEL) ?? "gemini-3.5-flash-lite";
+    return present(process.env.GEMINI_MODEL) ?? "auto";
   },
   get newsApiKey() {
     return present(process.env.NEWS_API_KEY);
