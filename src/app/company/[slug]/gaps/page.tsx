@@ -6,7 +6,7 @@ import { getCompanyBriefing } from "@/lib/synthesis/briefing";
 
 type Props = PageProps<"/company/[slug]/gaps">;
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

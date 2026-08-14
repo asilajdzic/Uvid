@@ -11,7 +11,7 @@ import { PRIMARY_THEME_IDS } from "@/lib/types";
 
 type Props = PageProps<"/company/[slug]">;
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 export async function generateMetadata({
   params,

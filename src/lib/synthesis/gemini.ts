@@ -92,11 +92,8 @@ Company: ${input.companyName}
 Sources:
 ${sourceBlock || "(none)"}`;
 
-    const models = freeTierModelPool(env.geminiModel).slice(
-      0,
-      env.onVercel ? 2 : 4,
-    );
-    const geminiTimeoutMs = env.onVercel ? 8000 : 20000;
+    const models = freeTierModelPool(env.geminiModel);
+    const geminiTimeoutMs = 20000;
 
     let lastError = "Gemini returned no usable response";
 

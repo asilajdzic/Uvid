@@ -14,6 +14,7 @@ Set these in Vercel before promoting this revision (names changed from the scaff
 
 - [ ] `GEMINI_API_KEY` set (Google AI Studio)
 - [ ] `GEMINI_MODEL=auto` (3.5 Flash Lite → 3.1 Flash Lite → unused Flash; do not pin 3.5/3.6/3.7 Flash after their 20/day cap)
+- [ ] Settings → Functions → **Function Max Duration** at least **180** seconds (Hobby allows 300). Briefings now gather like local and need that budget.
 - [ ] `NEXT_PUBLIC_APP_URL` set to `https://uvid-tau.vercel.app`
 - [ ] `NEWS_API_KEY` only if you opted into NewsAPI
 
